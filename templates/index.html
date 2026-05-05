@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrupDistribusi - Data Sync Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4rem 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        #file-name {
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .summary {
+            margin-top: 2rem;
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .preview-panel {
+            margin-top: 2rem;
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .preview-tabs {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.25rem;
+        }
+
+        .preview-tab-btn {
+            padding: 0.7rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-dim);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preview-tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border-color: transparent;
+        }
+
+        .preview-tab-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .preview-tab-count {
+            margin-left: 0.45rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.75rem;
+        }
+
+        .preview-head {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        .preview-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .preview-meta {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .table-shell {
+            max-height: 460px;
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .preview-table th,
+        .preview-table td {
+            padding: 0.8rem 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            vertical-align: top;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .preview-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .preview-table tbody tr:nth-child(odd) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .preview-table td {
+            color: #dbe4f0;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-table td.group-new {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .empty-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.55rem;
+            border-radius: 999px;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.12);
+            color: #fecaca;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .empty-state {
+            padding: 1rem 1.25rem;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .preview-tab-pane {
+            display: none;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .preview-tab-pane.active {
+            display: flex;
+        }
+
+        .tab-note {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 1rem 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-dim);
+            margin-top: 1rem;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            margin-top: 2rem;
+            box-shadow: none;
+        }
+
+        .btn-danger:hover {
+            background: var(--error);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.3);
+        }
+
+        .action-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .action-group .btn {
+            margin-top: 0;
+        }
+
+        #loading {
+            display: none;
+            margin-top: 1rem;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .progress-wrap {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem 1.1rem;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 0.75rem;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .progress-title {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .progress-percent {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--primary), #22c55e);
+            transition: width 0.2s ease;
+        }
+
+        .progress-sub {
+            margin-top: 0.45rem;
+            color: var(--text-dim);
+            font-size: 0.82rem;
+        }
+
+        .progress-log {
+            margin-top: 0.8rem;
+            max-height: 140px;
+            overflow: auto;
+            padding: 0.75rem 0.85rem;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+
+        .suggestion-panel {
+            display: none;
+            margin-top: 2rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .suggestion-card {
+            padding: 1rem;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .suggestion-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--warning);
+        }
+
+        .suggestion-sub {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 0.75rem;
+        }
+
+        .suggestion-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .suggestion-table th,
+        .suggestion-table td {
+            padding: 0.55rem 0.6rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.82rem;
+            text-align: left;
+        }
+
+        .suggestion-table th {
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.72rem;
+        }
+
+        .suggestion-empty {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            padding: 0.4rem 0;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>GrupDistribusi</h1>
+            <p class="subtitle">Secure Data Sync & Database Management Tool</p>
+        </header>
+
+        <div class="card">
+            <div class="upload-area" id="drop-zone">
+                <span class="icon">📁</span>
+                <p>Klik atau drag file Excel ke sini</p>
+                <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Format: .xlsx, .xls</p>
+                <input type="file" id="file-input" accept=".xlsx, .xls">
+                <div id="file-name"></div>
+            </div>
+
+            <div id="loading">Menganalisis data... ⏳</div>
+
+            <div class="progress-wrap" id="progress-wrap">
+                <div class="progress-head">
+                    <div class="progress-title">Memproses upsert</div>
+                    <div class="progress-percent" id="progress-percent">0%</div>
+                </div>
+                <div class="progress-bar" aria-hidden="true">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-sub" id="progress-sub">Menyiapkan proses...</div>
+                <div class="progress-log" id="progress-log">Menunggu proses dimulai...</div>
+            </div>
+
+            <div class="summary" id="summary-section">
+                <div class="stat-card">
+                    <span class="stat-value" id="val-new" style="color: var(--success)">0</span>
+                    <span class="stat-label">Akan Di-Upsert</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="val-updated" style="color: var(--warning)">0</span>
+                    <span class="stat-label">Sudah Ada Di DB</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="val-db-total" style="color: var(--primary)">0</span>
+                    <span class="stat-label">Total DB Sekarang</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="val-missing" style="color: var(--error)">0</span>
+                    <span class="stat-label">Total Excel</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="val-invalid-ref" style="color: var(--warning)">0</span>
+                    <span class="stat-label">Referensi Kurang</span>
+                </div>
+            </div>
+
+            <div class="suggestion-panel" id="suggestion-panel">
+                <div class="preview-head">
+                    <div class="preview-title">Suggestion Referensi</div>
+                    <div class="preview-meta" id="suggestion-meta">Belum ada data.</div>
+                </div>
+                <div class="suggestion-grid">
+                    <div class="suggestion-card">
+                        <div class="suggestion-title">Plant belum tersedia</div>
+                        <div class="suggestion-sub">Cocokkan ke `dbo.master_plant.id`.</div>
+                        <div id="plant-suggestion-shell" class="suggestion-empty">Belum ada suggestion plant.</div>
+                    </div>
+                    <div class="suggestion-card">
+                        <div class="suggestion-title">Kabupaten belum tersedia</div>
+                        <div class="suggestion-sub">Cocokkan ke `dbo.master_lokasiKab.id`.</div>
+                        <div id="kab-suggestion-shell" class="suggestion-empty">Belum ada suggestion kab.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-panel" id="preview-panel">
+                <div class="preview-head">
+                    <div class="preview-title">Preview Data Baru</div>
+                    <div class="preview-meta" id="preview-meta">Belum ada data.</div>
+                </div>
+                <div class="preview-tabs" id="preview-tabs">
+                    <button class="preview-tab-btn active" type="button" data-tab="new-data">
+                        Data Baru <span class="preview-tab-count" id="count-new-data">0</span>
+                    </button>
+                    <button class="preview-tab-btn" type="button" data-tab="generated-grup">
+                        Grup Tergenerate <span class="preview-tab-count" id="count-generated-grup">0</span>
+                    </button>
+                </div>
+                <div class="preview-tab-pane active" id="tab-new-data">
+                    <div class="tab-note">Semua baris baru yang siap upsert setelah `grup` diisi otomatis.</div>
+                    <div class="table-shell" id="preview-shell-new">
+                        <div class="empty-state">Preview akan muncul setelah file dianalisis.</div>
+                    </div>
+                </div>
+                <div class="preview-tab-pane" id="tab-generated-grup">
+                    <div class="tab-note">Baris yang awalnya `grup` kosong lalu digenerate otomatis.</div>
+                    <div class="table-shell" id="preview-shell-generated">
+                        <div class="empty-state">Belum ada data grup tergenerate.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-group">
+                <button class="btn" id="sync-btn" disabled>Upsert ke Database</button>
+                <button class="btn btn-secondary" id="reimport-btn" disabled>Import Ulang (Reset)</button>
+            </div>
+            <button class="btn btn-secondary" id="backup-btn">
+                <span style="margin-right: 0.5rem;">📥</span> Backup Data (Excel)
+            </button>
+            <button class="btn btn-danger" id="delete-btn">
+                <span style="margin-right: 0.5rem;">🗑️</span> Kosongkan Database
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        const syncBtn = document.getElementById('sync-btn');
+        const reimportBtn = document.getElementById('reimport-btn');
+        const deleteBtn = document.getElementById('delete-btn');
+        const summarySection = document.getElementById('summary-section');
+        const previewPanel = document.getElementById('preview-panel');
+        const previewShellNew = document.getElementById('preview-shell-new');
+        const previewShellGenerated = document.getElementById('preview-shell-generated');
+        const previewMeta = document.getElementById('preview-meta');
+        const previewTabs = document.getElementById('preview-tabs');
+        const tabButtons = Array.from(document.querySelectorAll('.preview-tab-btn'));
+        const tabNewData = document.getElementById('tab-new-data');
+        const tabGenerated = document.getElementById('tab-generated-grup');
+        const countNewData = document.getElementById('count-new-data');
+        const countGeneratedGrup = document.getElementById('count-generated-grup');
+        const loading = document.getElementById('loading');
+        const progressWrap = document.getElementById('progress-wrap');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressSub = document.getElementById('progress-sub');
+        const progressLog = document.getElementById('progress-log');
+        const suggestionPanel = document.getElementById('suggestion-panel');
+        const suggestionMeta = document.getElementById('suggestion-meta');
+        const plantSuggestionShell = document.getElementById('plant-suggestion-shell');
+        const kabSuggestionShell = document.getElementById('kab-suggestion-shell');
+        const valInvalidRef = document.getElementById('val-invalid-ref');
+        
+        let dataToInsert = [];
+        let dataToUpsert = [];
+        let generatedGrupRows = [];
+        let progressTimer = null;
+        let progressValue = 0;
+        let progressLines = [];
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value);
+        }
+
+        function renderPreviewTable(shell, rows, emptyText) {
+            if (!rows || rows.length === 0) {
+                shell.innerHTML = `<div class="empty-state">${emptyText}</div>`;
+                return;
+            }
+
+            const columns = [];
+            rows.forEach((row) => {
+                Object.keys(row).forEach((key) => {
+                    if (!columns.includes(key)) columns.push(key);
+                });
+            });
+
+            const previewRows = rows.slice(0, 50);
+            const table = document.createElement('table');
+            table.className = 'preview-table';
+
+            const thead = document.createElement('thead');
+            const headRow = document.createElement('tr');
+            columns.forEach((col) => {
+                const th = document.createElement('th');
+                th.textContent = col;
+                headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+
+            const tbody = document.createElement('tbody');
+            previewRows.forEach((row) => {
+                const tr = document.createElement('tr');
+                columns.forEach((col) => {
+                    const td = document.createElement('td');
+                    const value = row[col];
+                    if (col === 'grup') {
+                        td.classList.add('group-new');
+                        if (value === null || value === undefined || String(value).trim() === '') {
+                            td.innerHTML = '<span class="empty-chip">KOSONG</span>';
+                        } else {
+                            td.textContent = escapeHtml(value);
+                        }
+                    } else {
+                        td.textContent = escapeHtml(value);
+                    }
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+
+            table.appendChild(thead);
+            table.appendChild(tbody);
+            shell.innerHTML = '';
+            shell.appendChild(table);
+        }
+
+        function renderSuggestionTable(shell, rows, columns, emptyText) {
+            if (!rows || rows.length === 0) {
+                shell.className = 'suggestion-empty';
+                shell.textContent = emptyText;
+                return;
+            }
+
+            shell.className = '';
+            const table = document.createElement('table');
+            table.className = 'suggestion-table';
+
+            const thead = document.createElement('thead');
+            const trHead = document.createElement('tr');
+            columns.forEach((col) => {
+                const th = document.createElement('th');
+                th.textContent = col.label;
+                trHead.appendChild(th);
+            });
+            thead.appendChild(trHead);
+
+            const tbody = document.createElement('tbody');
+            rows.slice(0, 20).forEach((row) => {
+                const tr = document.createElement('tr');
+                columns.forEach((col) => {
+                    const td = document.createElement('td');
+                    td.textContent = row[col.key] === null || row[col.key] === undefined ? '' : String(row[col.key]);
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+
+            table.appendChild(thead);
+            table.appendChild(tbody);
+            shell.innerHTML = '';
+            shell.appendChild(table);
+        }
+
+        function setActiveTab(tabName) {
+            tabButtons.forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            tabNewData.classList.toggle('active', tabName === 'new-data');
+            tabGenerated.classList.toggle('active', tabName === 'generated-grup');
+        }
+
+        previewTabs.addEventListener('click', (e) => {
+            const button = e.target.closest('.preview-tab-btn');
+            if (!button) return;
+            setActiveTab(button.dataset.tab);
+        });
+
+        function setProgress(value, label) {
+            progressValue = Math.max(0, Math.min(100, value));
+            progressFill.style.width = `${progressValue}%`;
+            progressPercent.textContent = `${Math.round(progressValue)}%`;
+            if (label) {
+                progressSub.textContent = label;
+            }
+        }
+
+        function addProgressLine(line) {
+            progressLines.push(line);
+            if (progressLines.length > 8) {
+                progressLines = progressLines.slice(-8);
+            }
+            progressLog.textContent = progressLines.join('\n');
+            progressLog.scrollTop = progressLog.scrollHeight;
+        }
+
+        function finishProgress(message) {
+            clearInterval(progressTimer);
+            setProgress(100, message || 'Selesai.');
+            addProgressLine(message || 'Selesai.');
+            setTimeout(() => {
+                progressWrap.style.display = 'none';
+                setProgress(0, 'Menyiapkan proses...');
+                progressLines = [];
+                progressLog.textContent = 'Menunggu proses dimulai...';
+            }, 900);
+        }
+
+        function failProgress(message) {
+            clearInterval(progressTimer);
+            setProgress(100, message || 'Gagal.');
+            addProgressLine(message || 'Gagal.');
+            setTimeout(() => {
+                progressWrap.style.display = 'none';
+                setProgress(0, 'Menyiapkan proses...');
+                progressLines = [];
+                progressLog.textContent = 'Menunggu proses dimulai...';
+            }, 1400);
+        }
+
+        function renderSuggestions(plantRows, kabRows) {
+            const total = (plantRows?.length || 0) + (kabRows?.length || 0);
+            suggestionMeta.textContent = `${plantRows?.length || 0} plant, ${kabRows?.length || 0} kab, total ${total} referensi belum ada.`;
+            valInvalidRef.textContent = total;
+            if (total === 0) {
+                suggestionPanel.style.display = 'none';
+                return;
+            }
+            suggestionPanel.style.display = 'flex';
+            renderSuggestionTable(plantSuggestionShell, plantRows, [
+                { key: 'id', label: 'Plant ID' },
+                { key: 'count', label: 'Qty' },
+                { key: 'sample_kode_perusahaan', label: 'Kode' },
+                { key: 'sample_id_produk', label: 'Produk' },
+                { key: 'sample_nama_group', label: 'Group' },
+            ], 'Tidak ada plant yang perlu dibuat.');
+            renderSuggestionTable(kabSuggestionShell, kabRows, [
+                { key: 'id', label: 'Kab ID' },
+                { key: 'count', label: 'Qty' },
+                { key: 'sample_prop', label: 'Prop' },
+                { key: 'sample_kode_perusahaan', label: 'Kode' },
+                { key: 'sample_nama_group', label: 'Group' },
+            ], 'Tidak ada kab yang perlu dibuat.');
+        }
+
+        async function consumeProgressStream(response) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const chunks = buffer.split('\n\n');
+                buffer = chunks.pop() || '';
+
+                for (const chunk of chunks) {
+                    const line = chunk.split('\n').find((row) => row.startsWith('data:'));
+                    if (!line) continue;
+                    const raw = line.slice(5).trim();
+                    if (!raw) continue;
+
+                    let event;
+                    try {
+                        event = JSON.parse(raw);
+                    } catch (err) {
+                        continue;
+                    }
+
+                    if (event.message) {
+                        addProgressLine(event.message);
+                    }
+
+                    if (event.type === 'validation') {
+                        renderSuggestions(event.missing_plants || [], event.missing_kabs || []);
+                        if (typeof event.valid_rows === 'number') {
+                            setProgress(progressValue, `Valid ${event.valid_rows}, invalid ${event.invalid_rows}.`);
+                        }
+                    } else if (event.type === 'start') {
+                        setProgress(0, event.message || 'Menyiapkan proses...');
+                        addProgressLine(event.message || 'Menyiapkan proses...');
+                    } else if (event.type === 'progress') {
+                        const percent = event.total ? (event.processed / event.total) * 100 : progressValue;
+                        setProgress(percent, event.message || 'Memproses...');
+                    } else if (event.type === 'done') {
+                        setProgress(100, event.message || 'Selesai.');
+                        return { success: true, event };
+                    } else if (event.type === 'error') {
+                        return { success: false, error: event.message || 'Unknown error' };
+                    }
+                }
+            }
+
+            return { success: false, error: 'Stream ended unexpectedly' };
+        }
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            fileNameDisplay.textContent = `File terpilih: ${file.name}`;
+            loading.style.display = 'block';
+            summarySection.style.display = 'none';
+            previewPanel.style.display = 'none';
+            suggestionPanel.style.display = 'none';
+            progressWrap.style.display = 'none';
+            clearInterval(progressTimer);
+            setProgress(0, 'Menyiapkan proses...');
+            progressLines = [];
+            progressLog.textContent = 'Menunggu proses dimulai...';
+            syncBtn.disabled = true;
+            syncBtn.textContent = 'Upsert ke Database';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('val-new').textContent = result.summary.to_insert;
+                    document.getElementById('val-updated').textContent = result.summary.existing;
+                    document.getElementById('val-db-total').textContent = result.summary.total_db;
+                    document.getElementById('val-missing').textContent = result.summary.total_excel;
+                    valInvalidRef.textContent = result.summary.blocked_invalid_refs || 0;
+                    
+                    dataToInsert = result.data_to_insert || [];
+                    dataToUpsert = result.data_to_upsert || [];
+                    generatedGrupRows = result.generated_grup_rows || [];
+                    countNewData.textContent = dataToInsert.length;
+                    countGeneratedGrup.textContent = generatedGrupRows.length;
+                    previewMeta.textContent = `${dataToInsert.length} baris siap upsert, ${generatedGrupRows.length} baris grup tergenerate.`;
+                    
+                    summarySection.style.display = 'grid';
+                    renderSuggestions(result.missing_plants || [], result.missing_kabs || []);
+                    previewPanel.style.display = 'flex';
+                    setActiveTab('new-data');
+                    renderPreviewTable(previewShellNew, dataToInsert, 'Tidak ada data baru yang akan di-upsert.');
+                    renderPreviewTable(previewShellGenerated, generatedGrupRows, 'Belum ada data grup tergenerate.');
+                    syncBtn.disabled = dataToUpsert.length === 0;
+                    reimportBtn.disabled = dataToUpsert.length === 0;
+                } else {
+                    showToast('Error: ' + result.error, 'error');
+                }
+            } catch (err) {
+                showToast('Gagal menganalisis file', 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        syncBtn.addEventListener('click', async () => {
+            if (dataToUpsert.length === 0) return;
+
+            syncBtn.disabled = true;
+            syncBtn.textContent = 'Memproses...';
+            progressWrap.style.display = 'block';
+            setProgress(2, `Mengirim ${dataToUpsert.length} baris ke server...`);
+            addProgressLine(`[upsert] Start processing ${dataToUpsert.length} rows.`);
+
+            try {
+                const response = await fetch('/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataToUpsert)
+                });
+                const result = await consumeProgressStream(response);
+
+                if (result.success) {
+                    showToast('Sukses! Data berhasil di-upsert.', 'success');
+                    syncBtn.textContent = 'Selesai';
+                    finishProgress(`Selesai memproses ${dataToUpsert.length} baris.`);
+                } else {
+                    const errorMessage = result.error || result.detail || 'Unknown error';
+                    showToast('Gagal upsert: ' + errorMessage, 'error');
+                    syncBtn.disabled = false;
+                    syncBtn.textContent = 'Upsert ke Database';
+                    failProgress(`Gagal: ${errorMessage}`);
+                }
+            } catch (err) {
+                showToast('Terjadi kesalahan jaringan: ' + err.message, 'error');
+                syncBtn.disabled = false;
+                syncBtn.textContent = 'Upsert ke Database';
+                failProgress(`Jaringan bermasalah: ${err.message}`);
+            }
+        });
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            toast.style.borderLeft = `4px solid ${type === 'success' ? 'var(--success)' : 'var(--error)'}`;
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 5000);
+        }
+
+        const backupBtn = document.getElementById('backup-btn');
+        backupBtn.addEventListener('click', () => {
+            window.location.href = '/backup';
+        });
+
+        reimportBtn.addEventListener('click', async () => {
+            if (dataToUpsert.length === 0) return;
+            if (!confirm('PERINGATAN: Ini akan MENGHAPUS SEMUA DATA di tabel grupdistribusi sebelum mengimport data baru. Lanjutkan?')) return;
+
+            reimportBtn.disabled = true;
+            syncBtn.disabled = true;
+            reimportBtn.textContent = 'Memproses...';
+            progressWrap.style.display = 'block';
+            setProgress(2, `Menyiapkan import ulang...`);
+            addProgressLine(`[reimport] Memulai proses reset & import.`);
+
+            try {
+                const response = await fetch('/reimport', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataToUpsert)
+                });
+                const result = await consumeProgressStream(response);
+
+                if (result.success) {
+                    showToast('Sukses! Database telah dikosongkan dan diisi ulang.', 'success');
+                    reimportBtn.textContent = 'Selesai';
+                    finishProgress(`Selesai mengimport ulang ${dataToUpsert.length} baris.`);
+                } else {
+                    const errorMessage = result.error || result.detail || 'Unknown error';
+                    showToast('Gagal import ulang: ' + errorMessage, 'error');
+                    reimportBtn.disabled = false;
+                    syncBtn.disabled = false;
+                    reimportBtn.textContent = 'Import Ulang (Reset)';
+                    failProgress(`Gagal: ${errorMessage}`);
+                }
+            } catch (err) {
+                showToast('Terjadi kesalahan jaringan: ' + err.message, 'error');
+                reimportBtn.disabled = false;
+                syncBtn.disabled = false;
+                reimportBtn.textContent = 'Import Ulang (Reset)';
+                failProgress(`Jaringan bermasalah: ${err.message}`);
+            }
+        });
+
+        deleteBtn.addEventListener('click', async () => {
+            if (!confirm('PERINGATAN: Anda akan MENGHAPUS SEMUA DATA di database. Tindakan ini tidak dapat dibatalkan. Lanjutkan?')) return;
+
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = 'Menghapus...';
+            
+            try {
+                const response = await fetch('/delete-all', { method: 'POST' });
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    // Refresh stats if available
+                    document.getElementById('val-db-total').textContent = '0';
+                    document.getElementById('val-updated').textContent = '0';
+                } else {
+                    showToast('Gagal menghapus: ' + result.error, 'error');
+                }
+            } catch (err) {
+                showToast('Kesalahan jaringan: ' + err.message, 'error');
+            } finally {
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = 'Kosongkan Database';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+pyodbc
+python-dotenv
+pandas
+openpyxl
+fastapi
+uvicorn
+python-multipart
+jinja2

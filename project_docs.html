@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPCS-Tools Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+        }
+
+        section {
+            margin-bottom: 4rem;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        section:hover {
+            border-color: var(--primary);
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        h2::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            color: var(--text-muted);
+        }
+
+        .mermaid {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .feature-card h3 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        code {
+            background: #0f172a;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #e2e8f0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: var(--primary);
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 0;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge">Internal Project Documentation</div>
+        <h1>DPCS-Tools</h1>
+        <p>Advanced Data Synchronization for SQL Server 2012</p>
+    </header>
+
+    <section id="overview">
+        <h2>Project Overview</h2>
+        <p>DPCS-Tools is a robust automation utility built with FastAPI and Python, designed to manage and synchronize distribution group data (<code>grupdistribusi</code>) between Excel spreadsheets and an SQL Server 2012 database. It provides a modern web interface for uploading files, analyzing differences, and performing safe data updates.</p>
+        
+        <div class="grid">
+            <div class="feature-card">
+                <h3>High Performance</h3>
+                <p>Uses Server-Sent Events (SSE) for real-time progress tracking during large data synchronization tasks.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Data Integrity</h3>
+                <p>Strict validation against master tables (Plant & Kabupaten) to ensure referential integrity.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Intelligent Logic</h3>
+                <p>Automatic generation of group codes based on business patterns (Company Code + Product ID).</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="workflow">
+        <h2>System Workflow</h2>
+        <p>The following diagram illustrates the lifecycle of a data synchronization task within the application:</p>
+        
+        <div class="mermaid">
+            graph TD
+                A[Start: User Uploads Excel] --> B{Sheet 'data' exists?}
+                B -- No --> C[Error: Sheet Not Found]
+                B -- Yes --> D[Sanitize & Parse Data]
+                D --> E[Fetch Current DB State]
+                E --> F[Validate Master References<br/>Plant & Kabupaten]
+                F --> G[Assign Missing Group Codes<br/>Prefix + Sequence]
+                G --> H[Compare Excel vs DB]
+                H --> I[Display Analysis Summary]
+                I --> J{User Confirms Sync?}
+                J -- No --> K[Task Cancelled]
+                J -- Yes --> L[Stream Upsert Process<br/>SSE Progress]
+                L --> M[Update/Insert Records]
+                M --> N[Sync Complete]
+                
+                style A fill:#6366f1,color:#fff
+                style N fill:#10b981,color:#fff
+                style C fill:#ef4444,color:#fff
+                style K fill:#94a3b8,color:#fff
+        </div>
+    </section>
+
+    <section id="architecture">
+        <h2>Technical Architecture</h2>
+        <p>The application is built using a modern stack focused on reliability and ease of deployment:</p>
+        <ul>
+            <li><strong>Backend:</strong> FastAPI (Python 3.x) for high-performance asynchronous API endpoints.</li>
+            <li><strong>Database:</strong> SQL Server 2012 using <code>pyodbc</code> with ODBC Driver 17.</li>
+            <li><strong>Data Processing:</strong> <code>pandas</code> and <code>openpyxl</code> for heavy-duty Excel manipulation.</li>
+            <li><strong>Frontend:</strong> Jinja2 templates with Vanilla Javascript and SSE for real-time updates.</li>
+        </ul>
+    </section>
+
+    <section id="logic">
+        <h2>Core Business Logic</h2>
+        
+        <h3>1. Reference Validation</h3>
+        <p>Before any data is inserted, the system checks two critical references:</p>
+        <ul>
+            <li><code>plant</code>: Must exist in <code>dbo.master_plant</code>.</li>
+            <li><code>kab</code>: Must exist in <code>dbo.master_lokasiKab</code>.</li>
+        </ul>
+        <p>Rows with invalid references are blocked and reported to the user for correction.</p>
+
+        <h3>2. Group Code Generation</h3>
+        <p>If a record lacks a <code>grup</code> code, the system generates one using the formula:</p>
+        <code>[First Letter of Company Code][Product ID][3-Digit Sequence]</code>
+        <p>Example: <code>P1001001</code> (P = Pupuk Indonesia, 1001 = Urea, 001 = First Sequence).</p>
+
+        <h3>3. Smart Upsert</h3>
+        <p>The synchronization uses a composite key to decide whether to <strong>Insert</strong> or <strong>Update</strong>:</p>
+        <code>grup + nama_group + parrent + kode_perusahaan + id_produk</code>
+    </section>
+
+    <section id="endpoints">
+        <h2>API Endpoints</h2>
+        <div class="grid">
+            <div class="feature-card">
+                <h3><code>POST /analyze</code></h3>
+                <p>Analyzes the uploaded file, validates references, and returns a summary of changes.</p>
+            </div>
+            <div class="feature-card">
+                <h3><code>POST /sync</code></h3>
+                <p>Streams the upsert process via SSE to the client.</p>
+            </div>
+            <div class="feature-card">
+                <h3><code>GET /backup</code></h3>
+                <p>Exports the entire <code>grupdistribusi</code> table to a downloadable Excel file.</p>
+            </div>
+            <div class="feature-card">
+                <h3><code>POST /delete-all</code></h3>
+                <p>Clears all records from the distribution table (use with caution).</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 DPCS-Tools Project Documentation. Generated by Antigravity AI.</p>
+    </footer>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>
